@@ -48,6 +48,9 @@ function ExperienceList({ experienceData, isMobile = false }: ExperienceListProp
               </div>
             </div>
           </div>
+          {/* An entry with nothing to say — an incoming role, say — would
+              otherwise render as an empty padded block under the header. */}
+          {(exp.description.length > 0 || (exp.thumbLinks?.length ?? 0) > 0) && (
           <div className={isMobile ? 'px-5 pb-5' : 'p-4'}>
             <ul className={`${isMobile ? 'space-y-2.5 text-[0.92rem]' : 'space-y-2 text-sm'} text-gray-600 dark:text-gray-400`}>
               {(exp.company === "Manav Rachna International Institute of Research and Studies" ? exp.description : exp.description.slice(0, expandedExperiences.includes(exp.id) ? undefined : 1)).map((item, index) => (
@@ -88,6 +91,7 @@ function ExperienceList({ experienceData, isMobile = false }: ExperienceListProp
               </div>
             )}
           </div>
+          )}
         </div>
       ))}
     </div>
