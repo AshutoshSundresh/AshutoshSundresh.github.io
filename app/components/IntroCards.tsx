@@ -14,6 +14,7 @@ import HoverCursor from './HoverCursor';
 import type { DragPosition, SkeumorphicInterestsData } from '../types';
 import type { InterestName } from '../types/interestIcons';
 import useIsMobile from '../hooks/useIsMobile';
+import useLastFmAvailable from '../hooks/useLastFmAvailable';
 import skeuData from '../data/skeumorphicInterests.json';
 
 type Position = DragPosition;
@@ -43,6 +44,7 @@ export default function IntroCards() {
   const [openInterest, setOpenInterest] = useState<InterestName | null>(null);
   const [activeCursor, setActiveCursor] = useState<CursorKey | null>(null);
   const isMobile = useIsMobile();
+  const musicAvailable = useLastFmAvailable();
 
   const cursor = (key: CursorKey) => ({
     onMouseEnter: () => setActiveCursor(key),
@@ -161,6 +163,9 @@ export default function IntroCards() {
                 >
                   Fashion
                 </button>
+                {/* The Music card is entirely Last.fm data, so the button only
+                    appears once Last.fm has actually answered. */}
+                {musicAvailable && (
                 <button
                   onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpenInterest('Music' as InterestName); }}
                   onPointerDown={(e) => e.stopPropagation()}
@@ -170,6 +175,7 @@ export default function IntroCards() {
                 >
                   Music
                 </button>
+                )}
                 <button
                   onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpenInterest('Games' as InterestName); }}
                   onPointerDown={(e) => e.stopPropagation()}
