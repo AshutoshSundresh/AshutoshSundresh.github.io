@@ -871,7 +871,7 @@
     {
       "id": 2,
       "institution": "Shiv Nadar School",
-      "location": "New Delhi, India",
+      "location": "New Delhi, Delhi, India",
       "curriculum": "CBSE Curriculum",
       "period": "2021 - 2024",
       "gpa": "10.0/10.0 CGPA",
@@ -996,7 +996,7 @@
       "id": 3,
       "company": "ShapeShiftOS",
       "position": "Lead Software Engineer / Founder",
-      "location": "New Delhi, India",
+      "location": "New Delhi, Delhi, India",
       "period": "May 2020 - Apr 2024",
       "icon": "/images/shapeshiftos.jpg",
       "companyLink": "https://shapeshiftos.com/",
