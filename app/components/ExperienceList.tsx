@@ -36,7 +36,7 @@ function ExperienceList({ experienceData, isMobile = false }: ExperienceListProp
                   </a>
                 </h3>
                 <p className={`${isMobile ? 'mt-0.5 text-[0.95rem]' : 'text-sm'} font-medium text-gray-800 dark:text-gray-300`}>{exp.position}</p>
-                <div className={`mt-1 flex ${isMobile ? 'flex-wrap gap-x-2 gap-y-1 text-[0.8rem]' : 'items-center text-sm'} text-gray-500 dark:text-gray-400`}>
+                <div className={`mt-1 flex ${isMobile ? 'flex-col items-start gap-y-1 text-[0.8rem]' : 'items-center text-sm'} text-gray-500 dark:text-gray-400`}>
                   {exp.location && (
                     <>
                       <span>{exp.location}</span>
