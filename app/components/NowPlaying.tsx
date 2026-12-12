@@ -5,11 +5,8 @@ import Image from 'next/image';
 import useLastFmNowPlaying from '../hooks/useLastFmNowPlaying';
 import useDominantColor from '../hooks/useDominantColor';
 import useIntroVisibility from '../hooks/useIntroVisibility';
-import { useTooltip } from '../hooks/useTooltip';
 import { useTheme } from '../contexts/ThemeContext';
 import { darkenColor, rgbToHex } from '../constants/colors';
-import Tooltip from './ui/Tooltip';
-import InfoButton from './ui/InfoButton';
 import HoverCursor from './HoverCursor';
 import type { NowPlayingTrack, NowPlayingProps } from '../types';
 
@@ -50,7 +47,6 @@ export default function NowPlaying({ onStatusChange, onTrackChange, disableFade 
   const { isLoading, track, error } = useLastFmNowPlaying();
   const [isHoveringSong, setIsHoveringSong] = useState(false);
   const visibilityHook = useIntroVisibility();
-  const { showTooltip, tooltipPosition, buttonRef, handleMouseEnter, handleMouseLeave } = useTooltip();
   const { isDark } = useTheme();
   const imgRef = useRef<HTMLImageElement>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -104,7 +100,6 @@ export default function NowPlaying({ onStatusChange, onTrackChange, disableFade 
   const album = track.album?.["#text"] || '';
   const isNowPlaying = !!track["@attr"]?.nowplaying;
   const timeAgo = track.date?.uts ? getTimeAgo(track.date.uts) : null;
-  const showInfoButton = timeAgo && (timeAgo.includes('d ago') || timeAgo.includes('mo ago') || timeAgo.includes('y ago'));
 
   // gradient background based on dominant color
   let bgGradient = 'from-gray-800 to-gray-900';
@@ -167,16 +162,6 @@ export default function NowPlaying({ onStatusChange, onTrackChange, disableFade 
           <div className={`relative flex-1 min-w-0 pl-[calc(25%+0.5rem)] ${textColor} overflow-visible`}>
             <div className="text-xs font-semibold tracking-widest mb-1 opacity-80 flex items-center gap-1">
               <span>{isNowPlaying ? 'NOW PLAYING' : `LAST PLAYED${timeAgo ? ` • ${timeAgo}` : ''}`}</span>
-              {showInfoButton && (
-                <div className="relative inline-block -mb-1">
-                  <InfoButton
-                    buttonRef={buttonRef}
-                    onMouseEnter={handleMouseEnter}
-                    onMouseLeave={handleMouseLeave}
-                    className={textColor}
-                  />
-                </div>
-              )}
             </div>
             <a
               href={track.url}
@@ -219,11 +204,6 @@ export default function NowPlaying({ onStatusChange, onTrackChange, disableFade 
         </div>
       </div>
 
-      {show && showInfoButton && (
-        <Tooltip show={showTooltip} position={tooltipPosition}>
-          I have last.fm only connected to my personal laptop&apos;s music player, so I was probably listening to music on another device over the past {timeAgo?.replace(' ago', '')}
-        </Tooltip>
-      )}
       {isHoveringSong && <HoverCursor imageSrc="/icons/kirby_music.gif" />}
     </>
   );
