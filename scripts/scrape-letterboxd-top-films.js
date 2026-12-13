@@ -10,10 +10,20 @@ if (fs.existsSync(envPath)) {
   }
 }
 
-const LETTERBOXD_URL = 'https://letterboxd.com/ashsundresh/films/by/entry-rating/';
+// Letterboxd put Cloudflare in front of every member HTML page (films/by/entry-rating/,
+// the profile, films/ratings/ all answer 403 to any client, browser included). The per-member
+// RSS feed is still served, and it carries memberRating and tmdbMovieId per entry, so ratings
+// now come from there instead of from a scraped grid.
+const LETTERBOXD_RSS_URL = 'https://letterboxd.com/ashsundresh/rss/';
 const OUT_PATH = path.join(__dirname, '../app/data/topFilms.json');
+// The feed only holds the most recent ~38 diary entries, so a highly rated film would silently
+// drop off the card once it aged out. Every rating the feed has ever shown is kept here and the
+// top N is chosen from the accumulated set.
+const LEDGER_PATH = path.join(__dirname, '../app/data/filmRatings.json');
 const FILMS_DIR = path.join(__dirname, '../public/images/films');
 const TOP_N = 8;
+const BROWSER_UA =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const TMDB_POSTER_BASE = 'https://image.tmdb.org/t/p/w342';
 const POSTER_WIDTH = 240;
 const POSTER_HEIGHT = 360;
@@ -105,6 +115,91 @@ function slugFromFilmUrl(filmUrl) {
   return m ? m[1].replace(/\/$/, '') : null;
 }
 
+function tagText(block, tag) {
+  const m = block.match(new RegExp(`<${tag}>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${tag}>`));
+  if (!m) return null;
+  const text = m[1]
+    .trim()
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'");
+  return text === '' ? null : text;
+}
+
+/** Diary entries from the member RSS feed, newest first. */
+async function fetchRecentRatings() {
+  const xml = await withRetry(
+    async () => {
+      const res = await fetchWithTimeout(LETTERBOXD_RSS_URL, {
+        headers: { 'User-Agent': BROWSER_UA, Accept: 'application/rss+xml, application/xml;q=0.9' },
+      });
+      if (res.status === 429) {
+        throw new RateLimitError('Letterboxd returned 429', getRetryAfterMs(res));
+      }
+      if (!res.ok) {
+        throw new Error(`Letterboxd RSS HTTP ${res.status}`);
+      }
+      return res.text();
+    },
+    { label: 'Letterboxd RSS', ...SCRAPE_RETRY_OPTIONS }
+  );
+
+  const entries = [];
+  for (const block of xml.match(/<item>[\s\S]*?<\/item>/g) || []) {
+    const slug = slugFromFilmUrl(tagText(block, 'link') || '');
+    const rating = parseFloat(tagText(block, 'letterboxd:memberRating') || '');
+    // Feed items also cover list publications and unrated logs; both lack a usable rating.
+    if (!slug || !Number.isFinite(rating)) continue;
+    const title = tagText(block, 'letterboxd:filmTitle');
+    const year = tagText(block, 'letterboxd:filmYear');
+    entries.push({
+      slug,
+      title: title ? (year ? `${title} (${year})` : title) : slug.replace(/-/g, ' '),
+      rating,
+      watched: tagText(block, 'letterboxd:watchedDate') || '',
+      tmdbId: tagText(block, 'tmdb:movieId'),
+    });
+  }
+  if (entries.length === 0) {
+    throw new Error('Letterboxd RSS parsed to zero rated entries — feed shape may have changed.');
+  }
+  return entries;
+}
+
+function loadLedger() {
+  if (!fs.existsSync(LEDGER_PATH)) return {};
+  try {
+    const parsed = JSON.parse(fs.readFileSync(LEDGER_PATH, 'utf8'));
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch (error) {
+    console.warn(`Could not read ${path.basename(LEDGER_PATH)}, starting a fresh ledger:`, error.message);
+    return {};
+  }
+}
+
+/** Latest rating wins, so a re-rated film moves rather than keeping its old score. */
+function mergeIntoLedger(ledger, entries) {
+  for (const entry of [...entries].reverse()) {
+    ledger[entry.slug] = {
+      title: entry.title,
+      rating: entry.rating,
+      watched: entry.watched,
+      tmdbId: entry.tmdbId ?? ledger[entry.slug]?.tmdbId ?? null,
+    };
+  }
+  return ledger;
+}
+
+function pickTopFilms(ledger, topN) {
+  return Object.entries(ledger)
+    .map(([slug, v]) => ({ slug, ...v }))
+    .sort((a, b) => b.rating - a.rating || (b.watched || '').localeCompare(a.watched || '') || a.slug.localeCompare(b.slug))
+    .slice(0, topN)
+    .map((f) => ({ ...f, filmUrl: `https://letterboxd.com/film/${f.slug}/` }));
+}
+
 async function downloadAndOptimizePoster(tmdbUrl, slug) {
   let sharp;
   try {
@@ -168,6 +263,39 @@ async function fetchTMDBPoster(apiKey, title) {
   return TMDB_POSTER_BASE + first.poster_path;
 }
 
+/** The feed gives an exact TMDB id, so prefer it over searching by title. */
+async function fetchTMDBPosterById(apiKey, movieId) {
+  const url = `https://api.themoviedb.org/3/movie/${encodeURIComponent(movieId)}?api_key=${apiKey}`;
+  try {
+    const res = await withRetry(async () => {
+      const response = await fetchWithTimeout(url);
+      if (response.status === 429) {
+        throw new RateLimitError('TMDB returned 429', getRetryAfterMs(response));
+      }
+      if (response.status >= 500) {
+        throw new Error(`TMDB returned ${response.status}`);
+      }
+      return response;
+    }, { label: `TMDB lookup for id ${movieId}`, ...TMDB_RETRY_OPTIONS });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.poster_path ? TMDB_POSTER_BASE + data.poster_path : null;
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    console.warn(`Skipping poster for TMDB id ${movieId} after retries: ${detail}`);
+    return null;
+  }
+}
+
+/** By id where the feed supplied one, else by title for older ledger rows. */
+async function resolvePosterUrl(apiKey, film) {
+  if (film.tmdbId) {
+    const byId = await fetchTMDBPosterById(apiKey, film.tmdbId);
+    if (byId) return byId;
+  }
+  return fetchTMDBPoster(apiKey, film.title);
+}
+
 async function main() {
   const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY || process.env.TMDB_API_KEY;
   if (!apiKey) {
@@ -175,88 +303,11 @@ async function main() {
     process.exit(1);
   }
 
-  let puppeteer;
-  try {
-    puppeteer = require('puppeteer');
-  } catch (e) {
-    console.error('Puppeteer not found. Run: npm install -D puppeteer');
-    process.exit(1);
-  }
-
-  const browser = await puppeteer.launch({
-    headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox'],
-  });
-
-  let topFilms = [];
-  try {
-    topFilms = await withRetry(async () => {
-      const page = await browser.newPage();
-      try {
-        await page.setUserAgent(
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-        );
-        await page.setViewport({ width: 1280, height: 800 });
-
-        await page.goto(LETTERBOXD_URL, { waitUntil: 'networkidle2', timeout: 60000 });
-        await page.waitForSelector('li.poster-container, .poster-list li, [data-film-slug]', { timeout: 10000 }).catch(() => null);
-        await page.evaluate(() => {
-          const grid = document.querySelector('.poster-list, [class*="poster-list"], .content .film-list');
-          if (grid) grid.scrollIntoView({ behavior: 'instant' });
-        });
-        await sleep(2000);
-
-        const films = await page.evaluate((topN) => {
-          function slugFromHref(href) {
-            if (!href) return '';
-            const m = href.match(/\/film\/([^/?#]+)/);
-            return m ? m[1].replace(/\/$/, '').trim() : '';
-          }
-          const seen = new Set();
-          const items = [];
-          const selectors = ['li.poster-container', '.poster-list li', 'ul.poster-list > li', 'li[class*="poster"]'];
-          let nodes = [];
-          for (const sel of selectors) {
-            nodes = document.querySelectorAll(sel);
-            if (nodes.length >= topN) break;
-          }
-          for (const li of nodes) {
-            if (items.length >= topN) break;
-            const link = li.querySelector('a[href*="/film/"]');
-            const href = link ? link.getAttribute('href') || '' : '';
-            let slug = (li.getAttribute('data-film-slug') || slugFromHref(href) || '').trim();
-            if (!slug || slug.includes('/') || seen.has(slug)) continue;
-            seen.add(slug);
-            const img = li.querySelector('img');
-            const title = (img && img.getAttribute('alt')) || li.querySelector('.frame-title')?.textContent?.trim() || slug.replace(/-/g, ' ');
-            items.push({ title: title || slug, filmUrl: 'https://letterboxd.com/film/' + slug + '/' });
-          }
-          if (items.length < topN) {
-            const links = document.querySelectorAll('a[href*="/film/"]');
-            for (const a of links) {
-              if (items.length >= topN) break;
-              const slug = slugFromHref(a.getAttribute('href') || '');
-              if (!slug || slug.includes('/') || seen.has(slug)) continue;
-              seen.add(slug);
-              const img = a.querySelector('img');
-              const title = (img && img.getAttribute('alt')) || a.textContent.trim() || slug.replace(/-/g, ' ');
-              items.push({ title: title || slug, filmUrl: 'https://letterboxd.com/film/' + slug + '/' });
-            }
-          }
-          return items;
-        }, TOP_N);
-
-        if (films.length === 0) {
-          throw new Error('No films found.');
-        }
-        return films.slice(0, TOP_N);
-      } finally {
-        await page.close();
-      }
-    }, { label: 'Letterboxd scrape', ...SCRAPE_RETRY_OPTIONS });
-  } finally {
-    await browser.close();
-  }
+  const entries = await fetchRecentRatings();
+  const ledger = mergeIntoLedger(loadLedger(), entries);
+  const topFilms = pickTopFilms(ledger, TOP_N);
+  console.log(`RSS: ${entries.length} rated entries; ledger holds ${Object.keys(ledger).length} films.`);
+  for (const f of topFilms) console.log(`  ${f.rating.toFixed(1)}  ${f.title}`);
 
   const fallback = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="150" height="225" viewBox="0 0 150 225"><rect fill="#2a2a2a" width="150" height="225"/><text x="75" y="115" fill="#666" font-size="12" text-anchor="middle" font-family="sans-serif">?</text></svg>');
   const result = [];
@@ -265,7 +316,7 @@ async function main() {
   for (let i = 0; i < topFilms.length; i += 1) {
     const f = topFilms[i];
     if (i > 0) await sleep(TMDB_REQUEST_GAP_MS);
-    const tmdbUrl = await fetchTMDBPoster(apiKey, f.title);
+    const tmdbUrl = await resolvePosterUrl(apiKey, f);
     const slug = slugFromFilmUrl(f.filmUrl);
     let posterUrl = fallback;
 
@@ -292,6 +343,11 @@ async function main() {
 
   fs.writeFileSync(OUT_PATH, JSON.stringify(result, null, 2), 'utf8');
   console.log('Wrote', OUT_PATH, '—', result.length, 'films');
+
+  // Sorted by key so the committed diff only moves when a rating actually changes.
+  const sortedLedger = Object.fromEntries(Object.entries(ledger).sort(([a], [b]) => a.localeCompare(b)));
+  fs.writeFileSync(LEDGER_PATH, JSON.stringify(sortedLedger, null, 2), 'utf8');
+  console.log('Wrote', LEDGER_PATH, '—', Object.keys(sortedLedger).length, 'rated films');
 
   const { spawnSync } = require('child_process');
   const blurResult = spawnSync('node', ['scripts/generate-blur-placeholders.js'], {

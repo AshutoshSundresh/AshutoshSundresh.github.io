@@ -1,0 +1,230 @@
+{
+  "a-beautiful-mind": {
+    "title": "A Beautiful Mind (2001)",
+    "rating": 4,
+    "watched": "2024-07-04",
+    "tmdbId": "453"
+  },
+  "anaconda-2025": {
+    "title": "Anaconda (2025)",
+    "rating": 2.5,
+    "watched": "2025-12-25",
+    "tmdbId": "1234731"
+  },
+  "avatar": {
+    "title": "Avatar (2009)",
+    "rating": 3.5,
+    "watched": "2026-01-04",
+    "tmdbId": "19995"
+  },
+  "avatar-fire-and-ash": {
+    "title": "Avatar: Fire and Ash (2025)",
+    "rating": 3,
+    "watched": "2026-01-03",
+    "tmdbId": "83533"
+  },
+  "avatar-the-way-of-water": {
+    "title": "Avatar: The Way of Water (2022)",
+    "rating": 3,
+    "watched": "2026-01-04",
+    "tmdbId": "76600"
+  },
+  "blade-runner-2049": {
+    "title": "Blade Runner 2049 (2017)",
+    "rating": 4,
+    "watched": "2026-09-26",
+    "tmdbId": "335984"
+  },
+  "catch-me-if-you-can-2002": {
+    "title": "Catch Me If You Can (2002)",
+    "rating": 4,
+    "watched": "2024-07-30",
+    "tmdbId": "640"
+  },
+  "dune-part-two": {
+    "title": "Dune: Part Two (2024)",
+    "rating": 4,
+    "watched": "2024-08-10",
+    "tmdbId": "693134"
+  },
+  "fight-club": {
+    "title": "Fight Club (1999)",
+    "rating": 5,
+    "watched": "2026-04-01",
+    "tmdbId": "550"
+  },
+  "guntur-kaaram": {
+    "title": "Guntur Kaaram (2024)",
+    "rating": 1.5,
+    "watched": "2024-06-25",
+    "tmdbId": "868660"
+  },
+  "inside-out-2-2024": {
+    "title": "Inside Out 2 (2024)",
+    "rating": 3.5,
+    "watched": "2024-06-29",
+    "tmdbId": "1022789"
+  },
+  "johnny-english": {
+    "title": "Johnny English (2003)",
+    "rating": 3.5,
+    "watched": "2026-05-18",
+    "tmdbId": "9486"
+  },
+  "kung-fu-panda-4": {
+    "title": "Kung Fu Panda 4 (2024)",
+    "rating": 2,
+    "watched": "2024-08-03",
+    "tmdbId": "1011985"
+  },
+  "life-2017": {
+    "title": "Life (2017)",
+    "rating": 2.5,
+    "watched": "2024-07-07",
+    "tmdbId": "395992"
+  },
+  "life-of-pi": {
+    "title": "Life of Pi (2012)",
+    "rating": 4.5,
+    "watched": "2024-07-05",
+    "tmdbId": "87827"
+  },
+  "lucy-2014": {
+    "title": "Lucy (2014)",
+    "rating": 3,
+    "watched": "2024-07-03",
+    "tmdbId": "240832"
+  },
+  "marty-supreme": {
+    "title": "Marty Supreme (2025)",
+    "rating": 4,
+    "watched": "2026-09-24",
+    "tmdbId": "1317288"
+  },
+  "now-you-see-me": {
+    "title": "Now You See Me (2013)",
+    "rating": 2.5,
+    "watched": "2026-01-05",
+    "tmdbId": "75656"
+  },
+  "obsession-2025": {
+    "title": "Obsession (2025)",
+    "rating": 4,
+    "watched": "2026-06-01",
+    "tmdbId": "1339713"
+  },
+  "out-of-darkness-2022": {
+    "title": "Out of Darkness (2022)",
+    "rating": 1,
+    "watched": "2024-06-08",
+    "tmdbId": "823491"
+  },
+  "parasite-2019": {
+    "title": "Parasite (2019)",
+    "rating": 4.5,
+    "watched": "2026-03-27",
+    "tmdbId": "496243"
+  },
+  "se7en": {
+    "title": "Se7en (1995)",
+    "rating": 4.5,
+    "watched": "2024-07-09",
+    "tmdbId": "807"
+  },
+  "shutter-island": {
+    "title": "Shutter Island (2010)",
+    "rating": 5,
+    "watched": "2024-07-02",
+    "tmdbId": "11324"
+  },
+  "the-brutalist": {
+    "title": "The Brutalist (2024)",
+    "rating": 3.5,
+    "watched": "2026-04-04",
+    "tmdbId": "549509"
+  },
+  "the-green-mile": {
+    "title": "The Green Mile (1999)",
+    "rating": 5,
+    "watched": "2024-08-17",
+    "tmdbId": "497"
+  },
+  "the-invisible-man-2020": {
+    "title": "The Invisible Man (2020)",
+    "rating": 3.5,
+    "watched": "2024-07-28",
+    "tmdbId": "570670"
+  },
+  "the-pianist": {
+    "title": "The Pianist (2002)",
+    "rating": 5,
+    "watched": "2026-04-04",
+    "tmdbId": "423"
+  },
+  "the-prestige": {
+    "title": "The Prestige (2006)",
+    "rating": 4.5,
+    "watched": "2024-09-18",
+    "tmdbId": "1124"
+  },
+  "the-ring-2002": {
+    "title": "The Ring (2002)",
+    "rating": 3.5,
+    "watched": "2026-08-29",
+    "tmdbId": "565"
+  },
+  "the-shawshank-redemption": {
+    "title": "The Shawshank Redemption (1994)",
+    "rating": 5,
+    "watched": "2024-07-06",
+    "tmdbId": "278"
+  },
+  "the-sixth-sense": {
+    "title": "The Sixth Sense (1999)",
+    "rating": 4.5,
+    "watched": "2024-06-06",
+    "tmdbId": "745"
+  },
+  "the-social-network": {
+    "title": "The Social Network (2010)",
+    "rating": 4,
+    "watched": "2024-06-07",
+    "tmdbId": "37799"
+  },
+  "the-truman-show": {
+    "title": "The Truman Show (1998)",
+    "rating": 5,
+    "watched": "2024-07-24",
+    "tmdbId": "37165"
+  },
+  "the-wolf-of-wall-street": {
+    "title": "The Wolf of Wall Street (2013)",
+    "rating": 3,
+    "watched": "2024-07-15",
+    "tmdbId": "106646"
+  },
+  "troy": {
+    "title": "Troy (2004)",
+    "rating": 3.5,
+    "watched": "2026-07-11",
+    "tmdbId": "652"
+  },
+  "whiplash-2014": {
+    "title": "Whiplash (2014)",
+    "rating": 5,
+    "watched": "2026-04-30",
+    "tmdbId": "244786"
+  },
+  "wuthering-heights-2026": {
+    "title": "Wuthering Heights (2026)",
+    "rating": 2,
+    "watched": "2026-03-07",
+    "tmdbId": "1316092"
+  },
+  "zodiac": {
+    "title": "Zodiac (2007)",
+    "rating": 4,
+    "watched": "2025-12-29",
+    "tmdbId": "1949"
+  }
+}

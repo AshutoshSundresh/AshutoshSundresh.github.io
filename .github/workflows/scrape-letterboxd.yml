@@ -46,7 +46,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add app/data/topFilms.json app/data/blurPlaceholders.json
+          git add app/data/topFilms.json app/data/filmRatings.json app/data/blurPlaceholders.json
           if [ -d public/images/films ]; then
             git add public/images/films/
           fi
