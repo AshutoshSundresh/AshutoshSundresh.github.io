@@ -119,7 +119,7 @@ export default function IntroCards() {
                 >
                   ShapeShiftOS
                 </a>
-                , a mobile operating system with 160K+ downloads across 160 countries.
+                , a mobile operating system with 162K+ downloads across 164 countries.
               </p>
             </div>
           </div>

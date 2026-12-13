@@ -13,11 +13,11 @@
       "stats": [
         {
           "label": "Downloads",
-          "value": "160,000+"
+          "value": "162,000+"
         },
         {
           "label": "Countries",
-          "value": "160+"
+          "value": "164"
         },
         {
           "label": "Stars",
@@ -1003,7 +1003,7 @@
       "description": [
         "Open-source award-winning Android-based mobile operating system with a highly customizable user interface and unique features",
         "Developed features including custom kernel governor, under-screen fingerprint scanner animations and icons, system theming engine based on color-palettes, Google Lens integration in screenshot tool, dynamic TrueType lockscreen clock, upstream contributions to Google Material Components, etc.",
-        "Grew to 160,000+ downloads across 160+ countries organically with no marketing budget",
+        "Grew to 162,000+ downloads across 164 countries organically with no marketing budget",
         "Recruited talented engineering team consisting of 25+ Qualcomm device engineers and 3 core developers",
         "Received SourceForge Open Source Excellence Award (top 0.5% of open-source projects)"
       ]
@@ -1073,7 +1073,7 @@
           "year": "2023",
           "icon": "/images/sourceforge-logo-png_seeklogo-333733.png",
           "description": "Recognized for ShapeShiftOS being in the top 0.5% of all open-source projects globally by downloads",
-          "highlight": "160,000+ downloads",
+          "highlight": "162,000+ downloads",
           "link": "https://sourceforge.net/projects/shapeshiftos/"
         },
         {
