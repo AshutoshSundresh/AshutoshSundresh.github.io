@@ -29,6 +29,12 @@
     "watched": "2026-01-04",
     "tmdbId": "76600"
   },
+  "avengers-doomsday": {
+    "title": "Avengers: Doomsday (2026)",
+    "rating": 3,
+    "watched": "2026-12-20",
+    "tmdbId": "1003596"
+  },
   "blade-runner-2049": {
     "title": "Blade Runner 2049 (2017)",
     "rating": 4,
@@ -52,6 +58,12 @@
     "rating": 5,
     "watched": "2026-04-01",
     "tmdbId": "550"
+  },
+  "ford-v-ferrari": {
+    "title": "Ford v Ferrari (2019)",
+    "rating": 4.5,
+    "watched": "2022-12-23",
+    "tmdbId": "359724"
   },
   "guntur-kaaram": {
     "title": "Guntur Kaaram (2024)",
@@ -124,6 +136,12 @@
     "rating": 4.5,
     "watched": "2026-03-27",
     "tmdbId": "496243"
+  },
+  "project-hail-mary": {
+    "title": "Project Hail Mary (2026)",
+    "rating": 5,
+    "watched": "2026-12-23",
+    "tmdbId": "687163"
   },
   "se7en": {
     "title": "Se7en (1995)",

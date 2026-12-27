@@ -1,5 +1,10 @@
 [
   {
+    "title": "Project Hail Mary (2026)",
+    "filmUrl": "https://letterboxd.com/film/project-hail-mary/",
+    "posterUrl": "/images/films/project-hail-mary.webp"
+  },
+  {
     "title": "Whiplash (2014)",
     "filmUrl": "https://letterboxd.com/film/whiplash-2014/",
     "posterUrl": "/images/films/whiplash-2014.webp"
@@ -33,10 +38,5 @@
     "title": "Shutter Island (2010)",
     "filmUrl": "https://letterboxd.com/film/shutter-island/",
     "posterUrl": "/images/films/shutter-island.webp"
-  },
-  {
-    "title": "Parasite (2019)",
-    "filmUrl": "https://letterboxd.com/film/parasite-2019/",
-    "posterUrl": "/images/films/parasite-2019.webp"
   }
 ]
